@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <title>My Bookmarks | Internship Radar</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <h2>Internship Radar</h2>
+
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/internships">Browse Internships</a>
+            <a href="/bookmarks">My Bookmarks</a>
+            <a href="#" onclick="event.preventDefault(); logoutStudent();">Logout</a>
+        </nav>
+
+    </header>
+
+
+    <main class="page-container">
+
+        <h1>My Bookmarked Internships</h1>
+
+        <p>
+            Keep track of internships you want to explore later.
+        </p>
+
+        <div class="notice">
+            Demo listings are fictional examples, not verified live vacancies.
+        </div>
+
+        <section class="internship-grid">
+
+            {% for bookmark in bookmarks %}
+
+                <article class="internship-card">
+
+                    <span class="demo-badge">DEMO LISTING</span>
+
+                    <h2>{{ bookmark.role }}</h2>
+
+                    <h3>{{ bookmark.company_name }}</h3>
+
+                    <p>
+                        <strong>Location:</strong>
+                        {{ bookmark.location }}
+                    </p>
+
+                    <p>
+                        <strong>Work Mode:</strong>
+                        {{ bookmark.work_mode }}
+                    </p>
+
+                    <p>
+                        <strong>Stipend:</strong>
+                        ₹{{ bookmark.stipend }}
+                    </p>
+
+                    <p>
+                        <strong>Bookmarked:</strong>
+                        {{ bookmark.bookmarked_at }}
+                    </p>
+
+                    <a
+                        class="btn"
+                        href="/internships/{{ bookmark.internship_id }}"
+                    >
+                        View Details
+                    </a>
+
+                    <button
+                        type="button"
+                        class="remove-bookmark-button"
+                        data-internship-id="{{ bookmark.internship_id }}"
+                    >
+                        Remove Bookmark
+                    </button>
+
+                </article>
+
+            {% else %}
+
+                <p>
+                    You haven't bookmarked any internships yet.
+                </p>
+
+                <a href="/internships" class="btn">
+                    Explore Internships
+                </a>
+
+            {% endfor %}
+
+        </section>
+
+        <p id="bookmark-message" role="status"></p>
+
+    </main>
+
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/bookmark.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <title>{{ internship.role }} | Internship Radar</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <h2>Internship Radar</h2>
+
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/internships">Browse Internships</a>
+            <a href="/bookmarks">My Bookmarks</a>
+            <a href="/applications">My Applications</a>
+            <a href="#" onclick="event.preventDefault(); logoutStudent();">
+                Logout
+            </a>
+        </nav>
+    </header>
+
+    <main class="page-container">
+
+        <a href="/internships">← Back to internships</a>
+
+        <section class="internship-card">
+
+            {% if internship.display_status == "Verified" %}
+                <span class="verification-badge verified">
+                    VERIFIED SOURCE
+                </span>
+
+            {% elif internship.display_status == "Demo" %}
+                <span class="verification-badge demo">
+                    DEMO LISTING
+                </span>
+
+            {% elif internship.display_status == "Expired" %}
+                <span class="verification-badge expired">
+                    EXPIRED
+                </span>
+
+            {% else %}
+                <span class="verification-badge unverified">
+                    UNVERIFIED
+                </span>
+            {% endif %}
+
+            <h1>{{ internship.role }}</h1>
+
+            <h3>{{ internship.company_name }}</h3>
+
+            <p><strong>Location:</strong> {{ internship.location }}</p>
+            <p><strong>Work Mode:</strong> {{ internship.work_mode }}</p>
+            <p><strong>Stipend:</strong> ₹{{ internship.stipend }}</p>
+            <p><strong>Duration:</strong> {{ internship.duration_months }} months</p>
+
+            <p>
+                <strong>Experience Required:</strong>
+                {{ internship.experience_required or "Not specified" }}
+            </p>
+
+            <p>
+                <strong>Application Deadline:</strong>
+                {{ internship.application_deadline or "Not specified" }}
+            </p>
+
+            <h3>About this Internship</h3>
+
+            <p>
+                {{ internship.description or "No description available." }}
+            </p>
+
+            <section class="verification-details">
+
+                <h3>Listing Authenticity</h3>
+
+                <p>
+                    <strong>Status:</strong>
+                    {{ internship.display_status }}
+                </p>
+
+                <p>
+                    <strong>Source type:</strong>
+                    {{ internship.source_type or "Not recorded" }}
+                </p>
+
+                <p>
+                    <strong>Last verified:</strong>
+                    {{ internship.verified_at or "Not verified" }}
+                </p>
+
+                <p>
+                    <strong>Expiry date:</strong>
+                    {{ internship.expires_at or "Not specified" }}
+                </p>
+
+                {% if internship.display_status == "Verified"
+                      and internship.source_url %}
+
+                    <p>
+                        <strong>Original vacancy source:</strong>
+
+                        <a
+                            href="{{ internship.source_url }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Open original vacancy page
+                        </a>
+                    </p>
+
+                {% elif internship.display_status == "Demo" %}
+
+                    <div class="notice">
+                        This is a fictional demonstration listing.
+                        It is not a genuine confirmed vacancy.
+                    </div>
+
+                {% elif internship.display_status == "Expired" %}
+
+                    <div class="notice">
+                        This listing has expired. Do not rely on it
+                        as an active opportunity.
+                    </div>
+
+                {% else %}
+
+                    <div class="notice">
+                        The source of this vacancy has not yet been
+                        verified. Confirm the opportunity independently
+                        before sharing personal information or applying.
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+            <div class="bookmark-actions">
+
+                {% if is_bookmarked %}
+                    <button
+                        type="button"
+                        id="bookmark-button"
+                        data-internship-id="{{ internship.internship_id }}"
+                        data-action="remove"
+                    >
+                        Remove Bookmark
+                    </button>
+                {% else %}
+                    <button
+                        type="button"
+                        id="bookmark-button"
+                        data-internship-id="{{ internship.internship_id }}"
+                        data-action="add"
+                    >
+                        Bookmark Internship
+                    </button>
+                {% endif %}
+
+                <p id="bookmark-message" role="status"></p>
+
+            </div>
+
+            <div class="application-actions">
+
+                {% if is_in_applications %}
+                    <button type="button" disabled>
+                        Already Saved to Applications
+                    </button>
+
+                    <p>
+                        You can manage this application from My Applications.
+                    </p>
+
+                {% else %}
+                    <button
+                        type="button"
+                        id="save-application-button"
+                        data-internship-id="{{ internship.internship_id }}"
+                    >
+                        Save to Applications
+                    </button>
+                {% endif %}
+
+                <p id="application-message" role="status"></p>
+
+            </div>
+
+        </section>
+
+        <section class="internship-card">
+
+            <h2>Your Personalised Skill Match</h2>
+
+            <p>
+                This score measures the overlap between your registered
+                skills and the internship's listed requirements.
+                It does not predict your probability of selection.
+            </p>
+
+            <h1>{{ match.match_score }}%</h1>
+
+            <strong>Skill Match Score</strong>
+
+            <h3>Skills You Match</h3>
+
+            {% if match.matched_skills %}
+                <ul>
+                    {% for skill in match.matched_skills %}
+                        <li>
+                            <strong>{{ skill.skill_name }}</strong>
+                            — Your level: {{ skill.proficiency }}
+                            — Importance: {{ skill.importance }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No matching registered skills currently.</p>
+            {% endif %}
+
+            <h3>Skills You Need to Develop</h3>
+
+            {% if match.missing_skills %}
+                <ul>
+                    {% for skill in match.missing_skills %}
+                        <li>
+                            <strong>{{ skill.skill_name }}</strong>
+                            — {{ skill.importance }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>You have all the skills currently listed.</p>
+            {% endif %}
+
+        </section>
+
+        <section class="internship-card">
+
+            <h2>Internship Skill Requirements</h2>
+
+            {% if internship_skills %}
+                <ul>
+                    {% for skill in internship_skills %}
+                        <li>
+                            <strong>{{ skill.skill_name }}</strong>
+                            — {{ skill.importance }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No skill requirements have been added.</p>
+            {% endif %}
+
+        </section>
+
+        <section class="internship-card">
+
+            <h2>Basic Eligibility Check</h2>
+
+            {% if eligibility.is_eligible %}
+                <h3>Basic checks passed</h3>
+
+                <p>
+                    Your profile contains a graduation year and
+                    the application deadline has not passed.
+                </p>
+
+            {% else %}
+                <h3>Basic eligibility checks not passed</h3>
+
+                <ul>
+                    {% for reason in eligibility.reasons %}
+                        <li>{{ reason }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <p>
+                <strong>Important:</strong>
+                This basic check does not confirm that you satisfy
+                the employer's actual academic, graduation-year,
+                experience or other selection requirements.
+            </p>
+
+        </section>
+
+    </main>
+
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/bookmark.js"></script>
+    <script src="/static/js/application.js"></script>
+
+</body>
+</html>

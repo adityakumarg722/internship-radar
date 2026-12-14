@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Registration | Internship Radar</title>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/css/style.css') }}"
+    >
+    <script src="{{ url_for('static', path='/js/auth.js') }}" defer></script>
+</head>
+
+<body>
+
+    <main class="container">
+        <h1>Create Account</h1>
+        <p>Join Internship Radar and discover opportunities.</p>
+
+        <form id="registerForm">
+
+            <input
+                type="text"
+                id="full_name"
+                placeholder="Full Name"
+                required
+                maxlength="100"
+            >
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Email Address"
+                required
+                maxlength="255"
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Password (minimum 8 characters)"
+                minlength="8"
+                required
+            >
+
+            <input
+                type="text"
+                id="degree"
+                placeholder="Degree (e.g. B.Tech CST)"
+                required
+                maxlength="100"
+            >
+
+            <input
+                type="number"
+                id="graduation_year"
+                placeholder="Graduation Year"
+                min="2000"
+                max="2100"
+                required
+            >
+
+            <button type="submit">Create Account</button>
+
+        </form>
+
+        <p id="message" role="status"></p>
+
+        <p>
+            Already registered?
+            <a href="/login">Login here</a>
+        </p>
+    </main>
+
+</body>
+</html>

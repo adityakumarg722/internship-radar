@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | Internship Radar</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+
+<body>
+
+    <main class="admin-container">
+
+        <header class="admin-header">
+            <div>
+                <p class="admin-eyebrow">INTERNSHIP RADAR / ADMINISTRATION</p>
+                <h1>Admin Dashboard</h1>
+                <p class="admin-subtitle">
+                    Welcome, {{ admin.full_name }}.
+                    Manage and review internship listings.
+                </p>
+            </div>
+
+            <div class="admin-header-actions">
+                <a href="/api/auth/me" class="admin-secondary-button">
+                    Account
+                </a>
+
+                <button
+                    type="button"
+                    class="admin-logout-button"
+                    id="adminLogoutButton">
+                    Logout
+                </button>
+            </div>
+        </header>
+
+        <section class="admin-notice">
+            <strong>Listing verification policy</strong>
+            <p>
+                A listing is considered verified only when it has a
+                valid verification status, source type, source URL
+                and verification timestamp. Demo listings are not
+                genuine internship vacancies.
+            </p>
+            <p>
+                Only verify a listing after checking the specific
+                vacancy and its original source.
+            </p>
+        </section>
+
+        <section class="admin-stats-section">
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Overview</h2>
+                    <p>Current internship listing statistics</p>
+                </div>
+            </div>
+
+            <div class="admin-stats-grid">
+                <article class="admin-stat-card">
+                    <span>Total listings</span>
+                    <strong>{{ stats.total }}</strong>
+                </article>
+
+                <article class="admin-stat-card verified-card">
+                    <span>Verified</span>
+                    <strong>{{ stats.verified }}</strong>
+                </article>
+
+                <article class="admin-stat-card unverified-card">
+                    <span>Unverified</span>
+                    <strong>{{ stats.unverified }}</strong>
+                </article>
+
+                <article class="admin-stat-card demo-card">
+                    <span>Demo</span>
+                    <strong>{{ stats.demo }}</strong>
+                </article>
+
+                <article class="admin-stat-card expired-card">
+                    <span>Expired</span>
+                    <strong>{{ stats.expired }}</strong>
+                </article>
+            </div>
+        </section>
+
+        <section class="admin-listings-section">
+
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Internship Listings</h2>
+                    <p>Review listing information and manage verification.</p>
+                </div>
+
+                <span class="admin-result-count">
+                    {{ internships|length }} results
+                </span>
+            </div>
+
+            <form method="GET" action="/admin" class="admin-filter-form">
+                <input
+                    type="search"
+                    name="search"
+                    placeholder="Search role, company or location"
+                    value="{{ search }}"
+                    aria-label="Search internships">
+
+                <select name="status" aria-label="Filter by status">
+                    <option value="">All statuses</option>
+
+                    <option value="Verified"
+                        {% if selected_status == "Verified" %}selected{% endif %}>
+                        Verified
+                    </option>
+
+                    <option value="Unverified"
+                        {% if selected_status == "Unverified" %}selected{% endif %}>
+                        Unverified
+                    </option>
+
+                    <option value="Demo"
+                        {% if selected_status == "Demo" %}selected{% endif %}>
+                        Demo
+                    </option>
+
+                    <option value="Expired"
+                        {% if selected_status == "Expired" %}selected{% endif %}>
+                        Expired
+                    </option>
+                </select>
+
+                <button type="submit" class="admin-primary-button">
+                    Apply Filters
+                </button>
+
+                <a href="/admin" class="admin-reset-button">
+                    Reset
+                </a>
+            </form>
+
+            <div
+                id="adminModerationMessage"
+                class="admin-feedback"
+                role="status"
+                aria-live="polite">
+            </div>
+
+            {% if internships %}
+                <div class="admin-table-wrapper">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Internship</th>
+                                <th>Company</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Source</th>
+                                <th>Verification Date</th>
+                                <th>Expiry</th>
+                                <th>Manage</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for internship in internships %}
+                                <tr>
+                                    <td>#{{ internship.internship_id }}</td>
+
+                                    <td>
+                                        <strong>{{ internship.role }}</strong>
+                                        <small>{{ internship.work_mode }}</small>
+                                    </td>
+
+                                    <td>{{ internship.company_name }}</td>
+
+                                    <td>
+                                        {{ internship.location or "Not specified" }}
+                                    </td>
+
+                                    <td>
+                                        <span class="admin-status status-{{ internship.display_status|lower }}">
+                                            {{ internship.display_status }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {% if internship.source_url and (internship.source_url.startswith("https://") or internship.source_url.startswith("http://")) %}
+                                            <a
+                                                href="{{ internship.source_url }}"
+                                                target="_blank"
+                                                rel="noopener noreferrer">
+                                                View source
+                                            </a>
+                                        {% else %}
+                                            <span class="admin-muted">No source</span>
+                                        {% endif %}
+
+                                        {% if internship.source_type %}
+                                            <small>{{ internship.source_type }}</small>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ internship.verified_at or "—" }}</td>
+                                    <td>{{ internship.expires_at or "—" }}</td>
+
+                                    <td>
+                                        <details class="admin-manage-details">
+                                            <summary class="admin-manage-button">
+                                                Manage Listing
+                                            </summary>
+
+                                            <form
+                                                class="admin-moderation-form"
+                                                data-internship-id="{{ internship.internship_id }}">
+
+                                                <h3>
+                                                    Manage #{{ internship.internship_id }}
+                                                </h3>
+
+                                                <p class="admin-form-description">
+                                                    {{ internship.role }} — {{ internship.company_name }}
+                                                </p>
+
+                                                <label>
+                                                    Listing status
+                                                    <select name="status" required>
+                                                        <option value="Verified"
+                                                            {% if internship.display_status == "Verified" %}selected{% endif %}>
+                                                            Verified
+                                                        </option>
+
+                                                        <option value="Unverified"
+                                                            {% if internship.display_status == "Unverified" %}selected{% endif %}>
+                                                            Unverified
+                                                        </option>
+
+                                                        <option value="Demo"
+                                                            {% if internship.display_status == "Demo" %}selected{% endif %}>
+                                                            Demo
+                                                        </option>
+
+                                                        <option value="Expired"
+                                                            {% if internship.display_status == "Expired" %}selected{% endif %}>
+                                                            Expired
+                                                        </option>
+                                                    </select>
+                                                </label>
+
+                                                <label>
+                                                    Source type
+                                                    <input
+                                                        type="text"
+                                                        name="source_type"
+                                                        maxlength="100"
+                                                        placeholder="e.g. Official Vacancy Page"
+                                                        value="{{ internship.source_type or '' }}">
+                                                </label>
+
+                                                <label>
+                                                    Original vacancy URL
+                                                    <input
+                                                        type="url"
+                                                        name="source_url"
+                                                        maxlength="1000"
+                                                        placeholder="https://example.com/jobs/specific-vacancy"
+                                                        value="{{ internship.source_url or '' }}">
+                                                </label>
+
+                                                <label>
+                                                    Expiry date
+                                                    <input
+                                                        type="date"
+                                                        name="expires_at"
+                                                        value="{{ internship.expires_at.strftime('%Y-%m-%d') if internship.expires_at else '' }}">
+                                                </label>
+
+                                                <label class="admin-confirmation-label">
+                                                    <input
+                                                        type="checkbox"
+                                                        name="vacancy_confirmed">
+                                                    I have checked this specific vacancy and confirmed that it exists at the provided source.
+                                                </label>
+
+                                                <button
+                                                    type="submit"
+                                                    class="admin-save-button">
+                                                    Save Changes
+                                                </button>
+
+                                                <p
+                                                    class="admin-form-message"
+                                                    role="status"
+                                                    aria-live="polite">
+                                                </p>
+                                            </form>
+                                        </details>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="admin-empty-state">
+                    <h3>No internships found</h3>
+                    <p>Try changing your search or status filter.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="admin-history-section">
+
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Moderation Audit History</h2>
+                    <p>
+                        A read-only record of previous listing moderation actions.
+                    </p>
+                </div>
+
+                <span
+                    id="adminHistoryCount"
+                    class="admin-result-count">
+                    Loading...
+                </span>
+            </div>
+
+            <form id="adminHistoryFilterForm" class="admin-history-filter">
+                <label for="historyInternshipId">
+                    Filter by internship ID
+                </label>
+
+                <input
+                    type="number"
+                    id="historyInternshipId"
+                    min="1"
+                    step="1"
+                    placeholder="e.g. 1">
+
+                <button type="submit" class="admin-primary-button">
+                    Search History
+                </button>
+
+                <button
+                    type="button"
+                    id="clearHistoryFilter"
+                    class="admin-reset-button">
+                    Show All
+                </button>
+            </form>
+
+            <div
+                id="adminHistoryMessage"
+                class="admin-history-message"
+                role="status"
+                aria-live="polite">
+            </div>
+
+            <div class="admin-table-wrapper">
+                <table class="admin-table admin-history-table">
+                    <thead>
+                        <tr>
+                            <th>Date and Time</th>
+                            <th>Internship</th>
+                            <th>Company</th>
+                            <th>Admin</th>
+                            <th>Status Change</th>
+                            <th>Source Change</th>
+                            <th>Expiry Change</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="adminHistoryTableBody">
+                        <tr>
+                            <td colspan="7">Loading moderation history...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="admin-history-note">
+                The history records moderation actions. It does not
+                independently establish that a vacancy is genuine.
+            </p>
+
+        </section>
+
+        <footer class="admin-footer">
+            Internship Radar Administration
+        </footer>
+
+    </main>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <script src="/static/js/admin.js"></script>
+
+</body>
+</html>

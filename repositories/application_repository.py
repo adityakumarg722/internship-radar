@@ -1,4 +1,3 @@
-
 import mysql.connector
 from database.connection import get_connection
 
@@ -76,11 +75,49 @@ class ApplicationRepository:
             )
 
             connection.commit()
-            return cursor.rowcount > 0
+            return True
 
         except Exception as error:
             connection.rollback()
-            print("Error updating application:", error)
+            print("Error updating application status:", error)
+            return False
+
+        finally:
+            try:
+                if cursor:
+                    cursor.close()
+            finally:
+                connection.close()
+
+    def update_notes(self, user_id, internship_id, notes):
+        connection = get_connection()
+
+        if connection is None:
+            return False
+
+        cursor = None
+
+        try:
+            cursor = connection.cursor()
+
+            query = """
+                UPDATE applications
+                SET notes = %s
+                WHERE user_id = %s
+                AND internship_id = %s
+            """
+
+            cursor.execute(
+                query,
+                (notes, user_id, internship_id)
+            )
+
+            connection.commit()
+            return True
+
+        except Exception as error:
+            connection.rollback()
+            print("Error updating application notes:", error)
             return False
 
         finally:

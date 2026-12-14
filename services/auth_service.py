@@ -72,7 +72,6 @@ class AuthService:
                 "message": "Please enter a valid graduation year."
             }
 
-        # Check whether the email already exists.
         try:
             existing_user = self.auth_repo.get_user_by_email(email)
 
@@ -100,9 +99,10 @@ class AuthService:
                 "message": message
             }
 
-        # Hash the password before storing it.
         password_hash = PasswordHasher.hash_password(password)
 
+        # The repository uses the database default role: Student.
+        # Public registration cannot assign Admin privileges.
         user_id = self.auth_repo.create_user(
             full_name,
             email,
@@ -120,7 +120,8 @@ class AuthService:
         return {
             "success": True,
             "message": "Student registered successfully!",
-            "user_id": user_id
+            "user_id": user_id,
+            "role": "Student"
         }
 
     def login(self, email, password):
@@ -139,7 +140,6 @@ class AuthService:
                 "message": "Invalid email or password."
             }
 
-        # Retrieve account while handling database failures.
         try:
             user = self.auth_repo.get_user_by_email(email)
 
@@ -169,20 +169,27 @@ class AuthService:
                 )
             }
 
-        # Verify the submitted password.
         if not PasswordHasher.verify_password(password, stored_hash):
             return {
                 "success": False,
                 "message": "Invalid email or password."
             }
 
-        # Never expose the password hash to the application.
+        role = user.get("role") or "Student"
+
+        if role not in {"Student", "Admin"}:
+            return {
+                "success": False,
+                "message": "Account role is invalid. Contact support."
+            }
+
         safe_user = {
             "user_id": user["user_id"],
             "full_name": user["full_name"],
             "email": user["email"],
             "degree": user["degree"],
-            "graduation_year": user["graduation_year"]
+            "graduation_year": user["graduation_year"],
+            "role": role
         }
 
         return {

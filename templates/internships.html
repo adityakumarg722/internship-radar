@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Browse Internships | Internship Radar</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <h2>Internship Radar</h2>
+
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/internships">Internships</a>
+            <a href="/api/auth/logout"
+               onclick="event.preventDefault(); logoutStudent();">
+                Logout
+            </a>
+        </nav>
+    </header>
+
+    <main class="page-container">
+
+        <h1>Explore Internships</h1>
+
+        <p>
+            Find opportunities and check how your skills match their requirements.
+        </p>
+
+        <div class="notice">
+            <strong>Authenticity notice:</strong>
+            A listing marked Verified has undergone a source check.
+            Always confirm the vacancy on the original employer or
+            authorized application page before applying.
+        </div>
+
+        <form method="GET" action="/internships" class="search-form">
+
+            <input
+                type="text"
+                name="role"
+                placeholder="Search by role"
+                value="{{ role }}"
+            >
+
+            <input
+                type="text"
+                name="company"
+                placeholder="Company"
+                value="{{ company }}"
+            >
+
+            <input
+                type="text"
+                name="location"
+                placeholder="Location"
+                value="{{ location }}"
+            >
+
+            <select name="work_mode">
+                <option value="">All Work Modes</option>
+
+                <option value="Remote"
+                    {% if work_mode == "Remote" %}selected{% endif %}>
+                    Remote
+                </option>
+
+                <option value="On-site"
+                    {% if work_mode == "On-site" %}selected{% endif %}>
+                    On-site
+                </option>
+
+                <option value="Hybrid"
+                    {% if work_mode == "Hybrid" %}selected{% endif %}>
+                    Hybrid
+                </option>
+            </select>
+
+            <button type="submit">Search</button>
+
+            <a href="/internships">Clear Filters</a>
+
+        </form>
+
+        <section class="internship-grid">
+
+            {% for internship in internships %}
+
+                <article class="internship-card">
+
+                    {% if internship.display_status == "Verified" %}
+                        <span class="verification-badge verified">
+                            VERIFIED SOURCE
+                        </span>
+
+                    {% elif internship.display_status == "Demo" %}
+                        <span class="verification-badge demo">
+                            DEMO LISTING
+                        </span>
+
+                    {% elif internship.display_status == "Expired" %}
+                        <span class="verification-badge expired">
+                            EXPIRED
+                        </span>
+
+                    {% else %}
+                        <span class="verification-badge unverified">
+                            UNVERIFIED
+                        </span>
+                    {% endif %}
+
+                    <h2>{{ internship.role }}</h2>
+
+                    <h3>{{ internship.company_name }}</h3>
+
+                    <p>
+                        <strong>Location:</strong>
+                        {{ internship.location }}
+                    </p>
+
+                    <p>
+                        <strong>Work Mode:</strong>
+                        {{ internship.work_mode }}
+                    </p>
+
+                    <p>
+                        <strong>Stipend:</strong>
+                        ₹{{ internship.stipend }}
+                    </p>
+
+                    <p>
+                        <strong>Duration:</strong>
+                        {{ internship.duration_months }} months
+                    </p>
+
+                    <p>
+                        <strong>Deadline:</strong>
+                        {{ internship.application_deadline or "Not specified" }}
+                    </p>
+
+                    {% if internship.display_status == "Verified" %}
+                        <p>
+                            <strong>Source:</strong>
+                            {{ internship.source_type or "Not specified" }}
+                        </p>
+
+                        <p>
+                            <strong>Last verified:</strong>
+                            {{ internship.verified_at or "Not specified" }}
+                        </p>
+                    {% endif %}
+
+                    <a
+                        href="/internships/{{ internship.internship_id }}"
+                        class="btn"
+                    >
+                        View Details
+                    </a>
+
+                </article>
+
+            {% else %}
+
+                <p>No internships found matching your search.</p>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+    <script src="/static/js/auth.js"></script>
+
+</body>
+</html>

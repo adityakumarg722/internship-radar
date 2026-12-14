@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <title>My Profile | Internship Radar</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/internships">Browse Internships</a>
+            <a href="/bookmarks">My Bookmarks</a>
+            <a href="/applications">My Applications</a>
+            <a href="/profile">My Profile</a>
+            <button type="button" id="logout-button">Logout</button>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <h1>My Profile</h1>
+
+        <p>Manage your personal information and technical skills.</p>
+
+        <section class="card">
+
+            <h2>Personal Information</h2>
+
+            <form id="profile-form">
+
+                <label for="full-name">Full Name</label>
+
+                <input
+                    type="text"
+                    id="full-name"
+                    value="{{ student.full_name }}"
+                    maxlength="100"
+                    required
+                >
+
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    value="{{ student.email }}"
+                    disabled
+                >
+
+                <small>Email address cannot be changed here.</small>
+
+                <label for="degree">Degree</label>
+
+                <input
+                    type="text"
+                    id="degree"
+                    value="{{ student.degree }}"
+                    maxlength="100"
+                    required
+                >
+
+                <label for="graduation-year">Graduation Year</label>
+
+                <input
+                    type="number"
+                    id="graduation-year"
+                    value="{{ student.graduation_year }}"
+                    min="2000"
+                    max="2100"
+                    required
+                >
+
+                <button type="submit">Save Profile</button>
+
+            </form>
+
+            <p id="profile-message" role="status"></p>
+
+        </section>
+
+
+        <section class="card">
+
+            <h2>My Skills</h2>
+
+            {% if user_skills %}
+
+                {% for skill in user_skills %}
+
+                    <div class="skill-item">
+
+                        <h3>{{ skill.skill_name }}</h3>
+
+                        <label for="proficiency-{{ skill.skill_id }}">
+                            Proficiency
+                        </label>
+
+                        <select
+                            id="proficiency-{{ skill.skill_id }}"
+                            class="skill-proficiency"
+                            data-skill-id="{{ skill.skill_id }}"
+                        >
+                            <option
+                                value="Beginner"
+                                {% if skill.proficiency == "Beginner" %}selected{% endif %}
+                            >
+                                Beginner
+                            </option>
+
+                            <option
+                                value="Intermediate"
+                                {% if skill.proficiency == "Intermediate" %}selected{% endif %}
+                            >
+                                Intermediate
+                            </option>
+
+                            <option
+                                value="Advanced"
+                                {% if skill.proficiency == "Advanced" %}selected{% endif %}
+                            >
+                                Advanced
+                            </option>
+                        </select>
+
+                        <button
+                            type="button"
+                            class="update-skill-button"
+                            data-skill-id="{{ skill.skill_id }}"
+                        >
+                            Update Level
+                        </button>
+
+                        <button
+                            type="button"
+                            class="remove-skill-button"
+                            data-skill-id="{{ skill.skill_id }}"
+                        >
+                            Remove Skill
+                        </button>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>You have not added any skills yet.</p>
+
+            {% endif %}
+
+            <p id="skill-message" role="status"></p>
+
+        </section>
+
+
+        <section class="card">
+
+            <h2>Add a New Skill</h2>
+
+            <form id="add-skill-form">
+
+                <label for="available-skill">Choose a Skill</label>
+
+                <select id="available-skill" required>
+
+                    <option value="">Select a skill</option>
+
+                    {% for skill in available_skills %}
+
+                        <option value="{{ skill.skill_id }}">
+                            {{ skill.skill_name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <label for="new-proficiency">Your Proficiency</label>
+
+                <select id="new-proficiency" required>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate" selected>Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                </select>
+
+                <button type="submit">Add Skill</button>
+
+            </form>
+
+            <p id="add-skill-message" role="status"></p>
+
+        </section>
+
+    </main>
+
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/profile.js"></script>
+
+</body>
+
+</html>

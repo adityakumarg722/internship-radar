@@ -31,6 +31,7 @@ class AuthRepository:
                     full_name,
                     email,
                     password_hash,
+                    role,
                     degree,
                     graduation_year
                 FROM users
@@ -43,7 +44,7 @@ class AuthRepository:
 
         except Exception as error:
             raise AuthRepositoryError(
-                "Unable to retrieve student account."
+                "Unable to retrieve account."
             ) from error
 
         finally:

@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard | Internship Radar</title>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/css/style.css') }}"
+    >
+
+    <script
+        src="{{ url_for('static', path='/js/auth.js') }}"
+        defer
+    ></script>
+</head>
+
+<body>
+
+    <main class="dashboard-container">
+
+        <header class="dashboard-header">
+
+            <div>
+                <h1>Internship Radar</h1>
+                <p>Your career dashboard</p>
+            </div>
+
+            <div class="header-actions">
+
+                <a href="/internships" class="primary-link">
+                    Find Internships
+                </a>
+
+                <a href="/profile" class="primary-link">
+                    My Profile & Skills
+                </a>
+
+                <button id="logoutButton" class="logout-button">
+                    Logout
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <section class="welcome-section">
+
+            <h2>Welcome, {{ student.full_name }}!</h2>
+
+            <p>
+                {{ student.degree }}
+                | Graduation {{ student.graduation_year }}
+            </p>
+
+        </section>
+
+
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <h3>Internships</h3>
+                <p>{{ dashboard.total_internships }}</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>My Skills</h3>
+                <p>{{ dashboard.total_skills }}</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Applications</h3>
+                <p>{{ dashboard.total_applications }}</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Bookmarks</h3>
+                <p>{{ dashboard.total_bookmarks }}</p>
+            </article>
+
+        </section>
+
+
+        <section class="dashboard-section">
+
+            <h2>My Skills</h2>
+
+            {% if dashboard.skills %}
+
+                <ul class="dashboard-list">
+
+                    {% for skill in dashboard.skills %}
+
+                        <li>
+                            {{ skill.skill_name }}
+                            — {{ skill.proficiency }}
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            {% else %}
+
+                <p>No skills added yet.</p>
+
+            {% endif %}
+
+        </section>
+
+
+        <section class="dashboard-section">
+
+            <h2>Recent Applications</h2>
+
+            {% if dashboard.applications %}
+
+                <ul class="dashboard-list">
+
+                    {% for application in dashboard.applications[:5] %}
+
+                        <li>
+                            <strong>{{ application.role }}</strong>
+                            — {{ application.company_name }}
+
+                            <span class="status-label">
+                                {{ application.status }}
+                            </span>
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            {% else %}
+
+                <p>You haven't saved any applications yet.</p>
+
+            {% endif %}
+
+        </section>
+
+
+        <section class="dashboard-section">
+
+            <h2>My Bookmarks</h2>
+
+            {% if dashboard.bookmarks %}
+
+                <ul class="dashboard-list">
+
+                    {% for bookmark in dashboard.bookmarks[:5] %}
+
+                        <li>
+                            {{ bookmark.role }}
+                            — {{ bookmark.company_name }}
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            {% else %}
+
+                <p>No bookmarked internships yet.</p>
+
+            {% endif %}
+
+        </section>
+
+
+        <p id="message" role="status"></p>
+
+    </main>
+
+</body>
+</html>

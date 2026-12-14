@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <title>My Applications | Internship Radar</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="container">
+            <a href="/dashboard" class="logo">Internship Radar</a>
+
+            <div class="nav-links">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/internships">Browse Internships</a>
+                <a href="/bookmarks">My Bookmarks</a>
+                <a href="/applications">My Applications</a>
+                <button type="button" id="logout-button">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <section class="page-header">
+            <h1>My Applications</h1>
+            <p>Track your internship applications and manage your progress.</p>
+        </section>
+
+        <div id="application-page-message" role="status"></div>
+
+        {% if applications %}
+
+            <div class="internship-grid">
+
+                {% for application in applications %}
+
+                    <article class="internship-card"
+                             data-application-id="{{ application.internship_id }}">
+
+                        <h2>{{ application.role }}</h2>
+
+                        <p><strong>Company:</strong> {{ application.company_name }}</p>
+
+                        <p>
+                            <strong>Saved on:</strong>
+                            {{ application.applied_at }}
+                        </p>
+
+                        <div class="form-group">
+                            <label for="status-{{ application.internship_id }}">
+                                Application Status
+                            </label>
+
+                            <select
+                                id="status-{{ application.internship_id }}"
+                                class="application-status"
+                                data-internship-id="{{ application.internship_id }}"
+                            >
+                                {% for status in ["Saved", "Applied", "Interview", "Rejected", "Selected"] %}
+                                    <option
+                                        value="{{ status }}"
+                                        {% if application.status == status %}selected{% endif %}
+                                    >
+                                        {{ status }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                            <button
+                                type="button"
+                                class="update-status-button"
+                                data-internship-id="{{ application.internship_id }}"
+                            >
+                                Update Status
+                            </button>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes-{{ application.internship_id }}">
+                                Personal Notes
+                            </label>
+
+                            <textarea
+                                id="notes-{{ application.internship_id }}"
+                                class="application-notes"
+                                data-internship-id="{{ application.internship_id }}"
+                                rows="4"
+                                maxlength="2000"
+                                placeholder="Add interview dates, follow-ups, preparation notes..."
+                            >{{ application.notes or "" }}</textarea>
+
+                            <button
+                                type="button"
+                                class="save-notes-button"
+                                data-internship-id="{{ application.internship_id }}"
+                            >
+                                Save Notes
+                            </button>
+                        </div>
+
+                        <p
+                            class="application-card-message"
+                            id="application-message-{{ application.internship_id }}"
+                            role="status"
+                        ></p>
+
+                        <a
+                            href="/internships/{{ application.internship_id }}"
+                            class="btn btn-primary"
+                        >
+                            View Internship
+                        </a>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <section class="empty-state">
+                <h2>No applications yet</h2>
+
+                <p>
+                    Browse internships and save opportunities here
+                    to start tracking your progress.
+                </p>
+
+                <a href="/internships" class="btn btn-primary">
+                    Browse Internships
+                </a>
+            </section>
+
+        {% endif %}
+
+    </main>
+
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/application.js"></script>
+
+</body>
+
+</html>

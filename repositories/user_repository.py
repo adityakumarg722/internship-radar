@@ -196,6 +196,7 @@ class UserRepository:
                     user_id,
                     full_name,
                     email,
+                    role,
                     degree,
                     graduation_year,
                     created_at
